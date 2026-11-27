@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0D1117"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="28dp"
+        android:gravity="center"
+        android:text="One UI اتصال فيديو + نطق الاسم"
+        android:textColor="#FFFFFF"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <Button
+        android:id="@+id/btnSetDefaultDialer"
+        android:layout_width="match_parent"
+        android:layout_height="54dp"
+        android:layout_marginBottom="14dp"
+        android:text="تعيين كتطبيق اتصال افتراضي"
+        android:textAllCaps="false" />
+
+    <Button
+        android:id="@+id/btnPickVideo"
+        android:layout_width="match_parent"
+        android:layout_height="54dp"
+        android:layout_marginBottom="14dp"
+        android:text="اختيار فيديو خلفية الاتصال"
+        android:textAllCaps="false" />
+
+    <TextView
+        android:id="@+id/tvSelectedVideo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp"
+        android:gravity="center"
+        android:text="لم يتم اختيار فيديو بعد"
+        android:textColor="#9BA3B4"
+        android:textSize="14sp" />
+
+    <Switch
+        android:id="@+id/switchAnnounceCaller"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="14dp"
+        android:checked="true"
+        android:text="قراءة اسم المتصل بصوت عالٍ"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp" />
+
+    <Button
+        android:id="@+id/btnTestVoice"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:text="تجربة نطق الاسم الآن"
+        android:textAllCaps="false" />
+
+</LinearLayout>
