@@ -14,7 +14,7 @@
     <application
         android:allowBackup="true"
         android:label="OneUIVideoDialer"
-        android:theme="@style/Theme.AppCompat.NoActionBar">
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
 
         <activity
             android:name=".MainActivity"

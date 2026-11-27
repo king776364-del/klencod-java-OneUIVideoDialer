@@ -1,5 +1,6 @@
 package com.example.oneuidialer;
 
+import android.app.Activity;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
@@ -15,11 +16,9 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.VideoView;
 
-import androidx.appcompat.app.AppCompatActivity;
-
 import java.util.Locale;
 
-public class CallActivity extends AppCompatActivity {
+public class CallActivity extends Activity {
 
     private VideoView videoView;
     private TextView tvCallerName, tvCallerNumber;
