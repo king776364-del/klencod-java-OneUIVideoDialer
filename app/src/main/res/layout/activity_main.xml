@@ -514,4 +514,40 @@
             android:layout_height="44dp"
             android:layout_marginTop="20dp"
             android:background="@drawable/card_row_dark"
-            android:text="إغلاق الق
+            android:text="إغلاق القائمة"
+            android:textColor="#9FB0A6" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="68dp"
+        android:layout_gravity="bottom"
+        android:background="#141B17"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp">
+
+        <Button
+            android:id="@+id/btnNavKeypad"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/pill_key_dark"
+            android:text="⋮ لوحة المفاتيح"
+            android:textColor="#E6ECE8"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/btnNavHome"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/pill_nav_active"
+            android:text="⌂ الصفحة الرئيسية"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+</FrameLayout>
