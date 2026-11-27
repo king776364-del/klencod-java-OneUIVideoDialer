@@ -7,12 +7,17 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.ContactsContract;
 import android.speech.tts.TextToSpeech;
 import android.telecom.TelecomManager;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ListView;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -33,6 +38,13 @@ public class MainActivity extends Activity {
 
     private TextView tvSelectedVideo;
     private Switch switchAnnounceCaller;
+    private EditText etPhoneNumber;
+    private ListView lvContacts;
+
+    private final List<String> contactDisplayList = new ArrayList<>();
+    private final List<String> contactNumbersList = new ArrayList<>();
+    private ArrayAdapter<String> contactsAdapter;
+
     private TextToSpeech tts;
     private boolean ttsReady = false;
 
@@ -46,6 +58,16 @@ public class MainActivity extends Activity {
         Button btnSetDefaultDialer = findViewById(R.id.btnSetDefaultDialer);
         Button btnPickVideo = findViewById(R.id.btnPickVideo);
         Button btnTestVoice = findViewById(R.id.btnTestVoice);
+
+        etPhoneNumber = findViewById(R.id.etPhoneNumber);
+        lvContacts = findViewById(R.id.lvContacts);
+        Button btnLoadContacts = findViewById(R.id.btnLoadContacts);
+        Button btnBackspace = findViewById(R.id.btnBackspace);
+        Button btnMakeCall = findViewById(R.id.btnMakeCall);
+
+        contactsAdapter = new ArrayAdapter<>(
+                this, android.R.layout.simple_list_item_1, contactDisplayList);
+        lvContacts.setAdapter(contactsAdapter);
 
         requestNeededPermissions();
         initTts();
@@ -72,6 +94,117 @@ public class MainActivity extends Activity {
         });
 
         btnTestVoice.setOnClickListener(v -> speakCallerName("متصل تجريبي"));
+
+        setupKeypad();
+
+        btnBackspace.setOnClickListener(v -> {
+            String current = etPhoneNumber.getText().toString();
+            if (!current.isEmpty()) {
+                etPhoneNumber.setText(current.substring(0, current.length() - 1));
+                etPhoneNumber.setSelection(etPhoneNumber.getText().length());
+            }
+        });
+
+        btnMakeCall.setOnClickListener(v -> {
+            String number = etPhoneNumber.getText().toString().trim();
+            if (number.isEmpty()) {
+                Toast.makeText(this, "أدخل رقماً أولاً", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            placePhoneCall(number);
+        });
+
+        btnLoadContacts.setOnClickListener(v -> loadContacts());
+
+        lvContacts.setOnItemClickListener((parent, view, position, id) -> {
+            if (position >= 0 && position < contactNumbersList.size()) {
+                String number = contactNumbersList.get(position);
+                etPhoneNumber.setText(number);
+                etPhoneNumber.setSelection(number.length());
+                placePhoneCall(number);
+            }
+        });
+
+        loadContacts();
+    }
+
+    private void setupKeypad() {
+        int[] keyIds = {
+                R.id.btnKey0, R.id.btnKey1, R.id.btnKey2, R.id.btnKey3,
+                R.id.btnKey4, R.id.btnKey5, R.id.btnKey6, R.id.btnKey7,
+                R.id.btnKey8, R.id.btnKey9, R.id.btnKeyStar, R.id.btnKeyHash
+        };
+        for (int id : keyIds) {
+            Button keyBtn = findViewById(id);
+            if (keyBtn != null) {
+                String digit = keyBtn.getText().toString();
+                keyBtn.setOnClickListener(v -> {
+                    etPhoneNumber.append(digit);
+                    etPhoneNumber.setSelection(etPhoneNumber.getText().length());
+                });
+            }
+        }
+    }
+
+    private void placePhoneCall(String number) {
+        Intent callIntent = new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(number)));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.CALL_PHONE}, REQ_PERMISSIONS);
+            Toast.makeText(this, "امنح صلاحية إجراء المكالمات ثم حاول مجدداً", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        try {
+            startActivity(callIntent);
+        } catch (Exception e) {
+            Toast.makeText(this, "تعذر بدء المكالمة", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void loadContacts() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, REQ_PERMISSIONS);
+            Toast.makeText(this, "يرجى منح صلاحية قراءة جهات الاتصال", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        contactDisplayList.clear();
+        contactNumbersList.clear();
+
+        Cursor cursor = null;
+        try {
+            cursor = getContentResolver().query(
+                    ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                    new String[]{
+                            ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                            ContactsContract.CommonDataKinds.Phone.NUMBER
+                    },
+                    null,
+                    null,
+                    ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " ASC"
+            );
+            if (cursor != null) {
+                int nameIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME);
+                int numIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER);
+                while (cursor.moveToNext()) {
+                    String name = nameIdx >= 0 ? cursor.getString(nameIdx) : "بدون اسم";
+                    String num = numIdx >= 0 ? cursor.getString(numIdx) : "";
+                    if (num != null && !num.trim().isEmpty()) {
+                        contactDisplayList.add((name != null ? name : "بدون اسم") + "  •  " + num);
+                        contactNumbersList.add(num.trim());
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Toast.makeText(this, "تعذر قراءة جهات الاتصال", Toast.LENGTH_SHORT).show();
+        } finally {
+            if (cursor != null) {
+                cursor.close();
+            }
+        }
+
+        contactsAdapter.notifyDataSetChanged();
     }
 
     @Override
@@ -97,6 +230,14 @@ public class MainActivity extends Activity {
             } else {
                 Toast.makeText(this, "يرجى الموافقة لتفعيل شاشة الاتصال", Toast.LENGTH_SHORT).show();
             }
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_PERMISSIONS) {
+            loadContacts();
         }
     }
 
@@ -155,7 +296,8 @@ public class MainActivity extends Activity {
 
         List<String> missing = new ArrayList<>();
         for (String perm : permissions) {
-            if (checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                    checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) {
                 missing.add(perm);
             }
         }

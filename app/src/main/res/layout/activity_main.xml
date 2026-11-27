@@ -1,63 +1,277 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0D1117"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="24dp">
+    android:background="#121212"
+    android:padding="16dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="28dp"
-        android:gravity="center"
-        android:text="One UI اتصال فيديو + نطق الاسم"
-        android:textColor="#FFFFFF"
-        android:textSize="20sp"
-        android:textStyle="bold" />
-
-    <Button
-        android:id="@+id/btnSetDefaultDialer"
-        android:layout_width="match_parent"
-        android:layout_height="54dp"
-        android:layout_marginBottom="14dp"
-        android:text="تعيين كتطبيق اتصال افتراضي"
-        android:textAllCaps="false" />
-
-    <Button
-        android:id="@+id/btnPickVideo"
-        android:layout_width="match_parent"
-        android:layout_height="54dp"
-        android:layout_marginBottom="14dp"
-        android:text="اختيار فيديو خلفية الاتصال"
-        android:textAllCaps="false" />
-
-    <TextView
-        android:id="@+id/tvSelectedVideo"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="24dp"
-        android:gravity="center"
-        android:text="لم يتم اختيار فيديو بعد"
-        android:textColor="#9BA3B4"
-        android:textSize="14sp" />
+        android:orientation="vertical">
 
-    <Switch
-        android:id="@+id/switchAnnounceCaller"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="14dp"
-        android:checked="true"
-        android:text="قراءة اسم المتصل بصوت عالٍ"
-        android:textColor="#FFFFFF"
-        android:textSize="16sp" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingBottom="12dp"
+            android:text="OneUI Video Dialer"
+            android:textColor="#FFFFFF"
+            android:textSize="22sp"
+            android:textStyle="bold" />
 
-    <Button
-        android:id="@+id/btnTestVoice"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:text="تجربة نطق الاسم الآن"
-        android:textAllCaps="false" />
+        <Button
+            android:id="@+id/btnSetDefaultDialer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="تعيين كتطبيق اتصال افتراضي" />
 
-</LinearLayout>
+        <Button
+            android:id="@+id/btnPickVideo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="اختيار فيديو خلفية المكالمات" />
+
+        <TextView
+            android:id="@+id/tvSelectedVideo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="لم يتم اختيار فيديو بعد"
+            android:textColor="#BBBBBB"
+            android:textSize="12sp" />
+
+        <Switch
+            android:id="@+id/switchAnnounceCaller"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="نطق اسم المتصل صوتياً عند الرنين"
+            android:textColor="#FFFFFF" />
+
+        <Button
+            android:id="@+id/btnTestVoice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="تجربة نطق المتصل" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="14dp"
+            android:background="#333333" />
+
+        <!-- شاشة الرقم وزر الحذف -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etPhoneNumber"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="#1E1E1E"
+                android:gravity="center"
+                android:hint="أدخل الرقم"
+                android:inputType="phone"
+                android:padding="12dp"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#777777"
+                android:textSize="22sp" />
+
+            <Button
+                android:id="@+id/btnBackspace"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="حذف" />
+        </LinearLayout>
+
+        <!-- لوحة المفاتيح -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnKey1"
+                android:layout_width="0dp"
+                android:layout_height="54dp"
+                android:layout_margin="3dp"
+                android:layout_weight="1"
+                android:text="1"
+                android:textSize="20sp" />
+
+            <Button
+                android:id="@+id/btnKey2"
+                android:layout_width="0dp"
+                android:layout_height="54dp"
+                android:layout_margin="3dp"
+                android:layout_weight="1"
+                android:text="2"
+                android:textSize="20sp" />
+
+            <Button
+                android:id="@+id/btnKey3"
+                android:layout_width="0dp"
+                android:layout_height="54dp"
+                android:layout_margin="3dp"
+                android:layout_weight="1"
+                android:text="3"
+                android:textSize="20sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnKey4"
+                android:layout_width="0dp"
+                android:layout_height="54dp"
+                android:layout_margin="3dp"
+                android:layout_weight="1"
+                android:text="4"
+                android:textSize="20sp" />
+
+            <Button
+                android:id="@+id/btnKey5"
+                android:layout_width="0dp"
+                android:layout_height="54dp"
+                android:layout_margin="3dp"
+                android:layout_weight="1"
+                android:text="5"
+                android:textSize="20sp" />
+
+            <Button
+                android:id="@+id/btnKey6"
+                android:layout_width="0dp"
+                android:layout_height="54dp"
+                android:layout_margin="3dp"
+                android:layout_weight="1"
+                android:text="6"
+                android:textSize="20sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnKey7"
+                android:layout_width="0dp"
+                android:layout_height="54dp"
+                android:layout_margin="3dp"
+                android:layout_weight="1"
+                android:text="7"
+                android:textSize="20sp" />
+
+            <Button
+                android:id="@+id/btnKey8"
+                android:layout_width="0dp"
+                android:layout_height="54dp"
+                android:layout_margin="3dp"
+                android:layout_weight="1"
+                android:text="8"
+                android:textSize="20sp" />
+
+            <Button
+                android:id="@+id/btnKey9"
+                android:layout_width="0dp"
+                android:layout_height="54dp"
+                android:layout_margin="3dp"
+                android:layout_weight="1"
+                android:text="9"
+                android:textSize="20sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnKeyStar"
+                android:layout_width="0dp"
+                android:layout_height="54dp"
+                android:layout_margin="3dp"
+                android:layout_weight="1"
+                android:text="*"
+                android:textSize="20sp" />
+
+            <Button
+                android:id="@+id/btnKey0"
+                android:layout_width="0dp"
+                android:layout_height="54dp"
+                android:layout_margin="3dp"
+                android:layout_weight="1"
+                android:text="0"
+                android:textSize="20sp" />
+
+            <Button
+                android:id="@+id/btnKeyHash"
+                android:layout_width="0dp"
+                android:layout_height="54dp"
+                android:layout_margin="3dp"
+                android:layout_weight="1"
+                android:text="#"
+                android:textSize="20sp" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnMakeCall"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="10dp"
+            android:backgroundTint="#2E7D32"
+            android:text="اتصال"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="14dp"
+            android:background="#333333" />
+
+        <!-- جهات الاتصال -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="جهات الاتصال"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnLoadContacts"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="تحديث / عرض" />
+        </LinearLayout>
+
+        <ListView
+            android:id="@+id/lvContacts"
+            android:layout_width="match_parent"
+            android:layout_height="260dp"
+            android:layout_marginTop="8dp"
+            android:background="#1E1E1E" />
+
+    </LinearLayout>
+</ScrollView>
