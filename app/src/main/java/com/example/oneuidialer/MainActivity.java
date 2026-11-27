@@ -87,14 +87,12 @@ public class MainActivity extends Activity {
         Button btnCloseDrawer = findViewById(R.id.btnCloseDrawer);
         Button btnDrawerContacts = findViewById(R.id.btnDrawerContacts);
         Button btnDrawerSettings = findViewById(R.id.btnDrawerSettings);
-        Button btnDrawerClearHistory = findViewById(R.id.btnDrawerClearHistory);
         Button btnBackFromSettings = findViewById(R.id.btnBackFromSettings);
         Button btnShowContacts = findViewById(R.id.btnShowContacts);
 
         Button btnSetDefaultDialer = findViewById(R.id.btnSetDefaultDialer);
         Button btnPickVideo = findViewById(R.id.btnPickVideo);
         Button btnTestVoice = findViewById(R.id.btnTestVoice);
-        Button btnClearHistory = findViewById(R.id.btnClearHistory);
 
         Button btnBackspace = findViewById(R.id.btnBackspace);
         Button btnMakeCall = findViewById(R.id.btnMakeCall);
@@ -136,13 +134,7 @@ public class MainActivity extends Activity {
             showSettingsView();
         });
 
-        btnDrawerClearHistory.setOnClickListener(v -> {
-            layoutDrawerMenu.setVisibility(View.GONE);
-            Toast.makeText(this, "تم تحديث السجل", Toast.LENGTH_SHORT).show();
-        });
-
         btnBackFromSettings.setOnClickListener(v -> showHomeView());
-
         btnSetDefaultDialer.setOnClickListener(v -> requestDefaultDialer());
 
         btnPickVideo.setOnClickListener(v -> {
@@ -154,9 +146,6 @@ public class MainActivity extends Activity {
         });
 
         btnTestVoice.setOnClickListener(v -> speakCallerName("متصل تجريبي"));
-        btnClearHistory.setOnClickListener(v ->
-                Toast.makeText(this, "تم مسح السجل المعروض", Toast.LENGTH_SHORT).show());
-
         btnShowContacts.setOnClickListener(v -> loadContacts());
 
         setupFilters();
@@ -210,8 +199,8 @@ public class MainActivity extends Activity {
         layoutKeypadPanel.setVisibility(View.GONE);
         layoutSettingsScreen.setVisibility(View.GONE);
         layoutDrawerMenu.setVisibility(View.GONE);
-        btnNavHome.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF32473B));
-        btnNavKeypad.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF1D2621));
+        btnNavHome.setBackgroundResource(R.drawable.pill_key_dark);
+        btnNavKeypad.setBackgroundResource(R.drawable.pill_key_dark);
     }
 
     private void toggleKeypadView() {
@@ -222,8 +211,8 @@ public class MainActivity extends Activity {
         } else {
             layoutHomeScreen.setVisibility(View.VISIBLE);
             layoutKeypadPanel.setVisibility(View.VISIBLE);
-            btnNavKeypad.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF32473B));
-            btnNavHome.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF1D2621));
+            btnNavKeypad.setBackgroundResource(R.drawable.pill_key_dark);
+            btnNavHome.setBackgroundResource(R.drawable.pill_key_dark);
         }
     }
 
@@ -242,7 +231,7 @@ public class MainActivity extends Activity {
         Button btnBlocked = findViewById(R.id.btnFilterBlocked);
 
         btnAll.setOnClickListener(v -> {
-            tvSectionTitle.setText("جهات الاتصال والسجل");
+            tvSectionTitle.setText("الكل");
             filterContacts(etSearch.getText().toString());
         });
         btnMissed.setOnClickListener(v -> {
