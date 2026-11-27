@@ -66,8 +66,20 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_main);
+        try {
+            setContentView(R.layout.activity_main);
+            initViews();
+            initPrefs();
+            initTts();
+            requestNeededPermissions();
+            showHomeView();
+            loadContactsSafe();
+        } catch (Throwable t) {
+            Toast.makeText(this, "حدث خطأ أثناء تهيئة الواجهة", Toast.LENGTH_SHORT).show();
+        }
+    }
 
+    private void initViews() {
         layoutHomeScreen = findViewById(R.id.layoutHomeScreen);
         layoutKeypadPanel = findViewById(R.id.layoutKeypadPanel);
         layoutSettingsScreen = findViewById(R.id.layoutSettingsScreen);
@@ -99,128 +111,166 @@ public class MainActivity extends Activity {
 
         contactsAdapter = new ArrayAdapter<>(
                 this, android.R.layout.simple_list_item_1, filteredDisplay);
-        lvContacts.setAdapter(contactsAdapter);
-
-        requestNeededPermissions();
-        initTts();
-
-        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        String savedVideo = prefs.getString(KEY_VIDEO_URI, null);
-        if (savedVideo != null) {
-            tvSelectedVideo.setText("الفيديو المحدد:\n" + savedVideo);
+        if (lvContacts != null) {
+            lvContacts.setAdapter(contactsAdapter);
+            lvContacts.setOnItemClickListener((parent, view, position, id) -> {
+                if (position >= 0 && position < filteredNumbers.size()) {
+                    String number = filteredNumbers.get(position);
+                    if (tvDialedDisplay != null) {
+                        tvDialedDisplay.setText(number);
+                    }
+                    placePhoneCall(number);
+                }
+            });
         }
 
-        boolean announceEnabled = prefs.getBoolean(KEY_ANNOUNCE_CALLER, true);
-        switchAnnounceCaller.setChecked(announceEnabled);
-        switchAnnounceCaller.setOnCheckedChangeListener((buttonView, isChecked) ->
-                prefs.edit().putBoolean(KEY_ANNOUNCE_CALLER, isChecked).apply());
+        if (btnNavHome != null) {
+            btnNavHome.setOnClickListener(v -> showHomeView());
+        }
+        if (btnNavKeypad != null) {
+            btnNavKeypad.setOnClickListener(v -> toggleKeypadView());
+        }
 
-        btnNavHome.setOnClickListener(v -> showHomeView());
-        btnNavKeypad.setOnClickListener(v -> toggleKeypadView());
+        if (btnOpenDrawer != null && layoutDrawerMenu != null) {
+            btnOpenDrawer.setOnClickListener(v ->
+                    layoutDrawerMenu.setVisibility(
+                            layoutDrawerMenu.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
+        }
+        if (btnCloseDrawer != null && layoutDrawerMenu != null) {
+            btnCloseDrawer.setOnClickListener(v -> layoutDrawerMenu.setVisibility(View.GONE));
+        }
 
-        btnOpenDrawer.setOnClickListener(v ->
-                layoutDrawerMenu.setVisibility(
-                        layoutDrawerMenu.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
-        btnCloseDrawer.setOnClickListener(v -> layoutDrawerMenu.setVisibility(View.GONE));
+        if (btnDrawerContacts != null) {
+            btnDrawerContacts.setOnClickListener(v -> {
+                if (layoutDrawerMenu != null) layoutDrawerMenu.setVisibility(View.GONE);
+                showHomeView();
+                loadContactsSafe();
+            });
+        }
 
-        btnDrawerContacts.setOnClickListener(v -> {
-            layoutDrawerMenu.setVisibility(View.GONE);
-            showHomeView();
-            loadContacts();
-        });
+        if (btnDrawerSettings != null) {
+            btnDrawerSettings.setOnClickListener(v -> {
+                if (layoutDrawerMenu != null) layoutDrawerMenu.setVisibility(View.GONE);
+                showSettingsView();
+            });
+        }
 
-        btnDrawerSettings.setOnClickListener(v -> {
-            layoutDrawerMenu.setVisibility(View.GONE);
-            showSettingsView();
-        });
+        if (btnBackFromSettings != null) {
+            btnBackFromSettings.setOnClickListener(v -> showHomeView());
+        }
 
-        btnBackFromSettings.setOnClickListener(v -> showHomeView());
-        btnSetDefaultDialer.setOnClickListener(v -> requestDefaultDialer());
+        if (btnSetDefaultDialer != null) {
+            btnSetDefaultDialer.setOnClickListener(v -> requestDefaultDialerSafe());
+        }
 
-        btnPickVideo.setOnClickListener(v -> {
-            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-            intent.addCategory(Intent.CATEGORY_OPENABLE);
-            intent.setType("video/*");
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-            startActivityForResult(intent, REQ_PICK_VIDEO);
-        });
+        if (btnPickVideo != null) {
+            btnPickVideo.setOnClickListener(v -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    intent.addCategory(Intent.CATEGORY_OPENABLE);
+                    intent.setType("video/*");
+                    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                    startActivityForResult(intent, REQ_PICK_VIDEO);
+                } catch (Exception e) {
+                    Toast.makeText(this, "تعذر فتح منتقي الفيديو", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
 
-        btnTestVoice.setOnClickListener(v -> speakCallerName("متصل تجريبي"));
-        btnShowContacts.setOnClickListener(v -> loadContacts());
+        if (btnTestVoice != null) {
+            btnTestVoice.setOnClickListener(v -> speakCallerName("متصل تجريبي"));
+        }
+
+        if (btnShowContacts != null) {
+            btnShowContacts.setOnClickListener(v -> loadContactsSafe());
+        }
 
         setupFilters();
         setupKeypad();
 
-        btnBackspace.setOnClickListener(v -> {
-            String current = tvDialedDisplay.getText().toString();
-            if (!current.isEmpty()) {
-                tvDialedDisplay.setText(current.substring(0, current.length() - 1));
-            }
-        });
+        if (btnBackspace != null && tvDialedDisplay != null) {
+            btnBackspace.setOnClickListener(v -> {
+                String current = tvDialedDisplay.getText().toString();
+                if (!current.isEmpty()) {
+                    tvDialedDisplay.setText(current.substring(0, current.length() - 1));
+                }
+            });
+        }
 
-        btnMakeCall.setOnClickListener(v -> {
-            String number = tvDialedDisplay.getText().toString().trim();
-            if (number.isEmpty()) {
-                Toast.makeText(this, "أدخل رقماً أولاً", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            placePhoneCall(number);
-        });
-
-        lvContacts.setOnItemClickListener((parent, view, position, id) -> {
-            if (position >= 0 && position < filteredNumbers.size()) {
-                String number = filteredNumbers.get(position);
-                tvDialedDisplay.setText(number);
+        if (btnMakeCall != null && tvDialedDisplay != null) {
+            btnMakeCall.setOnClickListener(v -> {
+                String number = tvDialedDisplay.getText().toString().trim();
+                if (number.isEmpty()) {
+                    Toast.makeText(this, "أدخل رقماً أولاً", Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 placePhoneCall(number);
-            }
-        });
+            });
+        }
 
-        etSearch.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
+        if (etSearch != null) {
+            etSearch.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+                }
 
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                filterContacts(s.toString());
-            }
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                    filterContacts(s.toString());
+                }
 
-            @Override
-            public void afterTextChanged(Editable s) {
-            }
-        });
+                @Override
+                public void afterTextChanged(Editable s) {
+                }
+            });
+        }
+    }
 
-        showHomeView();
-        loadContacts();
+    private void initPrefs() {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        String savedVideo = prefs.getString(KEY_VIDEO_URI, null);
+        if (savedVideo != null && tvSelectedVideo != null) {
+            tvSelectedVideo.setText("الفيديو المحدد:\n" + savedVideo);
+        }
+
+        boolean announceEnabled = prefs.getBoolean(KEY_ANNOUNCE_CALLER, true);
+        if (switchAnnounceCaller != null) {
+            switchAnnounceCaller.setChecked(announceEnabled);
+            switchAnnounceCaller.setOnCheckedChangeListener((buttonView, isChecked) ->
+                    prefs.edit().putBoolean(KEY_ANNOUNCE_CALLER, isChecked).apply());
+        }
     }
 
     private void showHomeView() {
-        layoutHomeScreen.setVisibility(View.VISIBLE);
-        layoutKeypadPanel.setVisibility(View.GONE);
-        layoutSettingsScreen.setVisibility(View.GONE);
-        layoutDrawerMenu.setVisibility(View.GONE);
-        btnNavHome.setBackgroundResource(R.drawable.pill_key_dark);
-        btnNavKeypad.setBackgroundResource(R.drawable.pill_key_dark);
+        if (layoutHomeScreen != null) layoutHomeScreen.setVisibility(View.VISIBLE);
+        if (layoutKeypadPanel != null) layoutKeypadPanel.setVisibility(View.GONE);
+        if (layoutSettingsScreen != null) layoutSettingsScreen.setVisibility(View.GONE);
+        if (layoutDrawerMenu != null) layoutDrawerMenu.setVisibility(View.GONE);
+        if (btnNavHome != null) btnNavHome.setBackgroundResource(R.drawable.pill_nav_active);
+        if (btnNavKeypad != null) btnNavKeypad.setBackgroundResource(R.drawable.pill_key_dark);
     }
 
     private void toggleKeypadView() {
-        layoutDrawerMenu.setVisibility(View.GONE);
-        layoutSettingsScreen.setVisibility(View.GONE);
-        if (layoutKeypadPanel.getVisibility() == View.VISIBLE) {
+        if (layoutDrawerMenu != null) layoutDrawerMenu.setVisibility(View.GONE);
+        if (layoutSettingsScreen != null) layoutSettingsScreen.setVisibility(View.GONE);
+
+        if (layoutKeypadPanel != null && layoutKeypadPanel.getVisibility() == View.VISIBLE) {
             showHomeView();
         } else {
-            layoutHomeScreen.setVisibility(View.VISIBLE);
-            layoutKeypadPanel.setVisibility(View.VISIBLE);
-            btnNavKeypad.setBackgroundResource(R.drawable.pill_key_dark);
-            btnNavHome.setBackgroundResource(R.drawable.pill_key_dark);
+            if (layoutHomeScreen != null) layoutHomeScreen.setVisibility(View.GONE);
+            if (layoutKeypadPanel != null) layoutKeypadPanel.setVisibility(View.VISIBLE);
+            if (btnNavKeypad != null) btnNavKeypad.setBackgroundResource(R.drawable.pill_nav_active);
+            if (btnNavHome != null) btnNavHome.setBackgroundResource(R.drawable.pill_key_dark);
         }
     }
 
     private void showSettingsView() {
-        layoutHomeScreen.setVisibility(View.GONE);
-        layoutKeypadPanel.setVisibility(View.GONE);
-        layoutDrawerMenu.setVisibility(View.GONE);
-        layoutSettingsScreen.setVisibility(View.VISIBLE);
+        if (layoutHomeScreen != null) layoutHomeScreen.setVisibility(View.GONE);
+        if (layoutKeypadPanel != null) layoutKeypadPanel.setVisibility(View.GONE);
+        if (layoutDrawerMenu != null) layoutDrawerMenu.setVisibility(View.GONE);
+        if (layoutSettingsScreen != null) layoutSettingsScreen.setVisibility(View.VISIBLE);
+        if (btnNavHome != null) btnNavHome.setBackgroundResource(R.drawable.pill_key_dark);
+        if (btnNavKeypad != null) btnNavKeypad.setBackgroundResource(R.drawable.pill_key_dark);
     }
 
     private void setupFilters() {
@@ -230,26 +280,38 @@ public class MainActivity extends Activity {
         Button btnAllowed = findViewById(R.id.btnFilterAllowed);
         Button btnBlocked = findViewById(R.id.btnFilterBlocked);
 
-        btnAll.setOnClickListener(v -> {
-            tvSectionTitle.setText("الكل");
-            filterContacts(etSearch.getText().toString());
-        });
-        btnMissed.setOnClickListener(v -> {
-            tvSectionTitle.setText("مكالمات فائتة");
-            filterContacts(etSearch.getText().toString());
-        });
-        btnContacts.setOnClickListener(v -> {
-            tvSectionTitle.setText("جهات الاتصال");
-            loadContacts();
-        });
-        btnAllowed.setOnClickListener(v -> {
-            tvSectionTitle.setText("مكالمات مرغوب فيها");
-            filterContacts(etSearch.getText().toString());
-        });
-        btnBlocked.setOnClickListener(v -> {
-            tvSectionTitle.setText("مكالمات غير مرغوب فيها");
-            filterContacts(etSearch.getText().toString());
-        });
+        String currentQuery = etSearch != null ? etSearch.getText().toString() : "";
+
+        if (btnAll != null) {
+            btnAll.setOnClickListener(v -> {
+                if (tvSectionTitle != null) tvSectionTitle.setText("الكل");
+                filterContacts(etSearch != null ? etSearch.getText().toString() : currentQuery);
+            });
+        }
+        if (btnMissed != null) {
+            btnMissed.setOnClickListener(v -> {
+                if (tvSectionTitle != null) tvSectionTitle.setText("مكالمات فائتة");
+                filterContacts(etSearch != null ? etSearch.getText().toString() : "");
+            });
+        }
+        if (btnContacts != null) {
+            btnContacts.setOnClickListener(v -> {
+                if (tvSectionTitle != null) tvSectionTitle.setText("جهات الاتصال");
+                loadContactsSafe();
+            });
+        }
+        if (btnAllowed != null) {
+            btnAllowed.setOnClickListener(v -> {
+                if (tvSectionTitle != null) tvSectionTitle.setText("مكالمات مرغوب فيها");
+                filterContacts(etSearch != null ? etSearch.getText().toString() : "");
+            });
+        }
+        if (btnBlocked != null) {
+            btnBlocked.setOnClickListener(v -> {
+                if (tvSectionTitle != null) tvSectionTitle.setText("مكالمات غير مرغوب فيها");
+                filterContacts(etSearch != null ? etSearch.getText().toString() : "");
+            });
+        }
     }
 
     private void setupKeypad() {
@@ -260,12 +322,11 @@ public class MainActivity extends Activity {
         };
         for (int id : keyIds) {
             Button keyBtn = findViewById(id);
-            if (keyBtn != null) {
+            if (keyBtn != null && tvDialedDisplay != null) {
                 String digit = keyBtn.getText().toString();
                 keyBtn.setOnClickListener(v -> {
                     String updated = tvDialedDisplay.getText().toString() + digit;
                     tvDialedDisplay.setText(updated);
-                    filterContacts(updated);
                 });
             }
         }
@@ -283,11 +344,12 @@ public class MainActivity extends Activity {
                 filteredNumbers.add(num);
             }
         }
-        contactsAdapter.notifyDataSetChanged();
+        if (contactsAdapter != null) {
+            contactsAdapter.notifyDataSetChanged();
+        }
     }
 
     private void placePhoneCall(String number) {
-        Intent callIntent = new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(number)));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
                 checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.CALL_PHONE}, REQ_PERMISSIONS);
@@ -295,17 +357,16 @@ public class MainActivity extends Activity {
             return;
         }
         try {
+            Intent callIntent = new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + Uri.encode(number)));
             startActivity(callIntent);
         } catch (Exception e) {
             Toast.makeText(this, "تعذر بدء المكالمة", Toast.LENGTH_SHORT).show();
         }
     }
 
-    private void loadContacts() {
+    private void loadContactsSafe() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
                 checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.READ_CONTACTS}, REQ_PERMISSIONS);
-            Toast.makeText(this, "يرجى منح صلاحية قراءة جهات الاتصال", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -340,11 +401,14 @@ public class MainActivity extends Activity {
             Toast.makeText(this, "تعذر قراءة جهات الاتصال", Toast.LENGTH_SHORT).show();
         } finally {
             if (cursor != null) {
-                cursor.close();
+                try {
+                    cursor.close();
+                } catch (Exception ignored) {
+                }
             }
         }
 
-        filterContacts(etSearch.getText().toString());
+        filterContacts(etSearch != null ? etSearch.getText().toString() : "");
     }
 
     private void requestNeededPermissions() {
@@ -368,7 +432,10 @@ public class MainActivity extends Activity {
             }
         }
         if (!missing.isEmpty()) {
-            requestPermissions(missing.toArray(new String[0]), REQ_PERMISSIONS);
+            try {
+                requestPermissions(missing.toArray(new String[0]), REQ_PERMISSIONS);
+            } catch (Exception ignored) {
+            }
         }
     }
 
@@ -387,7 +454,9 @@ public class MainActivity extends Activity {
                         .edit()
                         .putString(KEY_VIDEO_URI, videoUri.toString())
                         .apply();
-                tvSelectedVideo.setText("الفيديو المحدد:\n" + videoUri.toString());
+                if (tvSelectedVideo != null) {
+                    tvSelectedVideo.setText("الفيديو المحدد:\n" + videoUri.toString());
+                }
             }
         } else if (requestCode == REQ_DEFAULT_DIALER) {
             if (isDefaultDialer()) {
@@ -402,57 +471,74 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQ_PERMISSIONS) {
-            loadContacts();
+            loadContactsSafe();
         }
     }
 
     private void initTts() {
-        tts = new TextToSpeech(this, status -> {
-            if (status == TextToSpeech.SUCCESS) {
-                Locale arabic = new Locale("ar");
-                int langResult = tts.setLanguage(arabic);
-                if (langResult == TextToSpeech.LANG_MISSING_DATA || langResult == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    tts.setLanguage(Locale.getDefault());
+        try {
+            tts = new TextToSpeech(this, status -> {
+                if (status == TextToSpeech.SUCCESS) {
+                    Locale arabic = new Locale("ar");
+                    int langResult = tts.setLanguage(arabic);
+                    if (langResult == TextToSpeech.LANG_MISSING_DATA || langResult == TextToSpeech.LANG_NOT_SUPPORTED) {
+                        tts.setLanguage(Locale.getDefault());
+                    }
+                    ttsReady = true;
                 }
-                ttsReady = true;
-            }
-        });
+            });
+        } catch (Exception ignored) {
+        }
     }
 
     private void speakCallerName(String callerName) {
         if (!ttsReady || tts == null) return;
-        String phrase = "اتصال وارد من " + callerName;
-        tts.speak(phrase, TextToSpeech.QUEUE_FLUSH, null, "CALLER_ID");
+        try {
+            String phrase = "اتصال وارد من " + callerName;
+            tts.speak(phrase, TextToSpeech.QUEUE_FLUSH, null, "CALLER_ID");
+        } catch (Exception ignored) {
+        }
     }
 
     private boolean isDefaultDialer() {
-        TelecomManager tm = (TelecomManager) getSystemService(Context.TELECOM_SERVICE);
-        return tm != null && getPackageName().equals(tm.getDefaultDialerPackage());
+        try {
+            TelecomManager tm = (TelecomManager) getSystemService(Context.TELECOM_SERVICE);
+            return tm != null && getPackageName().equals(tm.getDefaultDialerPackage());
+        } catch (Exception e) {
+            return false;
+        }
     }
 
-    private void requestDefaultDialer() {
-        if (isDefaultDialer()) {
-            Toast.makeText(this, "التطبيق معيّن بالفعل كاتصال افتراضي", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            RoleManager roleManager = (RoleManager) getSystemService(Context.ROLE_SERVICE);
-            if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_DIALER)) {
-                Intent intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_DIALER);
-                startActivityForResult(intent, REQ_DEFAULT_DIALER);
+    private void requestDefaultDialerSafe() {
+        try {
+            if (isDefaultDialer()) {
+                Toast.makeText(this, "التطبيق معيّن بالفعل كاتصال افتراضي", Toast.LENGTH_SHORT).show();
                 return;
             }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                RoleManager roleManager = (RoleManager) getSystemService(Context.ROLE_SERVICE);
+                if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_DIALER)) {
+                    Intent intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_DIALER);
+                    startActivityForResult(intent, REQ_DEFAULT_DIALER);
+                    return;
+                }
+            }
+            Intent intent = new Intent(TelecomManager.ACTION_CHANGE_DEFAULT_DIALER);
+            intent.putExtra(TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME, getPackageName());
+            startActivityForResult(intent, REQ_DEFAULT_DIALER);
+        } catch (Exception e) {
+            Toast.makeText(this, "تعذر فتح طلب تعيين الاتصال الافتراضي", Toast.LENGTH_SHORT).show();
         }
-        Intent intent = new Intent(TelecomManager.ACTION_CHANGE_DEFAULT_DIALER);
-        intent.putExtra(TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME, getPackageName());
-        startActivityForResult(intent, REQ_DEFAULT_DIALER);
     }
 
     @Override
     protected void onDestroy() {
         if (tts != null) {
-            tts.stop();
-            tts.shutdown();
+            try {
+                tts.stop();
+                tts.shutdown();
+            } catch (Exception ignored) {
+            }
         }
         super.onDestroy();
     }
