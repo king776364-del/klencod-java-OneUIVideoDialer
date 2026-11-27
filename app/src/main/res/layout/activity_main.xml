@@ -1,132 +1,249 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#121212"
-    android:padding="16dp">
+    android:background="#0F1411">
 
+    <!-- الشاشة الرئيسية: الصفحة الرئيسية / السجل وجهات الاتصال -->
     <LinearLayout
+        android:id="@+id/layoutHomeScreen"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingBottom="76dp">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:paddingBottom="12dp"
-            android:text="OneUI Video Dialer"
-            android:textColor="#FFFFFF"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/btnSetDefaultDialer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="تعيين كتطبيق اتصال افتراضي" />
-
-        <Button
-            android:id="@+id/btnPickVideo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="اختيار فيديو خلفية المكالمات" />
-
-        <TextView
-            android:id="@+id/tvSelectedVideo"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="لم يتم اختيار فيديو بعد"
-            android:textColor="#BBBBBB"
-            android:textSize="12sp" />
-
-        <Switch
-            android:id="@+id/switchAnnounceCaller"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="نطق اسم المتصل صوتياً عند الرنين"
-            android:textColor="#FFFFFF" />
-
-        <Button
-            android:id="@+id/btnTestVoice"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="تجربة نطق المتصل" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginVertical="14dp"
-            android:background="#333333" />
-
-        <!-- شاشة الرقم وزر الحذف -->
+        <!-- شريط البحث والقائمة -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_margin="12dp"
+            android:background="#1D2621"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp">
 
             <EditText
-                android:id="@+id/etPhoneNumber"
+                android:id="@+id/etSearch"
+                android:layout_width="0dp"
+                android:layout_height="42dp"
+                android:layout_weight="1"
+                android:background="@android:color/transparent"
+                android:hint="البحث في جهات الاتصال"
+                android:inputType="text"
+                android:textColor="#E6ECE8"
+                android:textColorHint="#8E9B93"
+                android:textSize="15sp" />
+
+            <Button
+                android:id="@+id/btnOpenDrawer"
+                android:layout_width="44dp"
+                android:layout_height="40dp"
+                android:backgroundTint="#28352E"
+                android:padding="0dp"
+                android:text="☰"
+                android:textColor="#E6ECE8"
+                android:textSize="18sp" />
+        </LinearLayout>
+
+        <!-- أزرار التصفية السريعة -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="12dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnFilterAll"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="8dp"
+                    android:backgroundTint="#32473B"
+                    android:text="الكل"
+                    android:textColor="#E6ECE8"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btnFilterMissed"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="8dp"
+                    android:backgroundTint="#1B221E"
+                    android:text="مكالمات فائتة"
+                    android:textColor="#C5D1CA"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btnFilterContacts"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="8dp"
+                    android:backgroundTint="#1B221E"
+                    android:text="جهات الاتصال"
+                    android:textColor="#C5D1CA"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btnFilterAllowed"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:layout_marginEnd="8dp"
+                    android:backgroundTint="#1B221E"
+                    android:text="مكالمات مرغوب فيها"
+                    android:textColor="#C5D1CA"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/btnFilterBlocked"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:backgroundTint="#1B221E"
+                    android:text="مكالمات غير مرغوب فيها"
+                    android:textColor="#C5D1CA"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <!-- شريط عرض جهات الاتصال وتحديثها -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp">
+
+            <TextView
+                android:id="@+id/tvSectionTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:background="#1E1E1E"
-                android:gravity="center"
-                android:hint="أدخل الرقم"
-                android:inputType="phone"
-                android:padding="12dp"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#777777"
-                android:textSize="22sp" />
+                android:text="جهات الاتصال والسجل"
+                android:textColor="#C5D1CA"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
             <Button
-                android:id="@+id/btnBackspace"
+                android:id="@+id/btnShowContacts"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="حذف" />
+                android:layout_height="36dp"
+                android:backgroundTint="#1E2822"
+                android:text="عرض جهات الاتصال"
+                android:textColor="#A7C4B5"
+                android:textSize="12sp" />
         </LinearLayout>
 
-        <!-- لوحة المفاتيح -->
+        <ListView
+            android:id="@+id/lvContacts"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="6dp"
+            android:layout_weight="1"
+            android:divider="#1D2621"
+            android:dividerHeight="1dp"
+            android:paddingHorizontal="8dp" />
+    </LinearLayout>
+
+    <!-- طبقة لوحة المفاتيح المنبثقة -->
+    <LinearLayout
+        android:id="@+id/layoutKeypadPanel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#0F1411"
+        android:gravity="bottom"
+        android:orientation="vertical"
+        android:padding="14dp"
+        android:paddingBottom="84dp"
+        android:visibility="gone">
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginBottom="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnKeypadMenu"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:backgroundTint="#1B221E"
+                android:padding="0dp"
+                android:text="⋮"
+                android:textColor="#E6ECE8"
+                android:textSize="18sp" />
+
+            <TextView
+                android:id="@+id/tvDialedDisplay"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="start"
+                android:gravity="center"
+                android:hint="أدخل رقماً"
+                android:singleLine="true"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#7A877F"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnBackspace"
+                android:layout_width="54dp"
+                android:layout_height="42dp"
+                android:backgroundTint="#1B221E"
+                android:padding="0dp"
+                android:text="⌫"
+                android:textColor="#E6ECE8"
+                android:textSize="18sp" />
+        </LinearLayout>
+
+        <!-- صف 1 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:orientation="horizontal">
 
             <Button
                 android:id="@+id/btnKey1"
                 android:layout_width="0dp"
-                android:layout_height="54dp"
-                android:layout_margin="3dp"
+                android:layout_height="62dp"
+                android:layout_margin="4dp"
                 android:layout_weight="1"
+                android:backgroundTint="#19211C"
                 android:text="1"
-                android:textSize="20sp" />
+                android:textColor="#E6ECE8"
+                android:textSize="24sp" />
 
             <Button
                 android:id="@+id/btnKey2"
                 android:layout_width="0dp"
-                android:layout_height="54dp"
-                android:layout_margin="3dp"
+                android:layout_height="62dp"
+                android:layout_margin="4dp"
                 android:layout_weight="1"
+                android:backgroundTint="#19211C"
                 android:text="2"
-                android:textSize="20sp" />
+                android:textColor="#E6ECE8"
+                android:textSize="24sp" />
 
             <Button
                 android:id="@+id/btnKey3"
                 android:layout_width="0dp"
-                android:layout_height="54dp"
-                android:layout_margin="3dp"
+                android:layout_height="62dp"
+                android:layout_margin="4dp"
                 android:layout_weight="1"
+                android:backgroundTint="#19211C"
                 android:text="3"
-                android:textSize="20sp" />
+                android:textColor="#E6ECE8"
+                android:textSize="24sp" />
         </LinearLayout>
 
+        <!-- صف 2 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -135,31 +252,38 @@
             <Button
                 android:id="@+id/btnKey4"
                 android:layout_width="0dp"
-                android:layout_height="54dp"
-                android:layout_margin="3dp"
+                android:layout_height="62dp"
+                android:layout_margin="4dp"
                 android:layout_weight="1"
+                android:backgroundTint="#19211C"
                 android:text="4"
-                android:textSize="20sp" />
+                android:textColor="#E6ECE8"
+                android:textSize="24sp" />
 
             <Button
                 android:id="@+id/btnKey5"
                 android:layout_width="0dp"
-                android:layout_height="54dp"
-                android:layout_margin="3dp"
+                android:layout_height="62dp"
+                android:layout_margin="4dp"
                 android:layout_weight="1"
+                android:backgroundTint="#19211C"
                 android:text="5"
-                android:textSize="20sp" />
+                android:textColor="#E6ECE8"
+                android:textSize="24sp" />
 
             <Button
                 android:id="@+id/btnKey6"
                 android:layout_width="0dp"
-                android:layout_height="54dp"
-                android:layout_margin="3dp"
+                android:layout_height="62dp"
+                android:layout_margin="4dp"
                 android:layout_weight="1"
+                android:backgroundTint="#19211C"
                 android:text="6"
-                android:textSize="20sp" />
+                android:textColor="#E6ECE8"
+                android:textSize="24sp" />
         </LinearLayout>
 
+        <!-- صف 3 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -168,31 +292,38 @@
             <Button
                 android:id="@+id/btnKey7"
                 android:layout_width="0dp"
-                android:layout_height="54dp"
-                android:layout_margin="3dp"
+                android:layout_height="62dp"
+                android:layout_margin="4dp"
                 android:layout_weight="1"
+                android:backgroundTint="#19211C"
                 android:text="7"
-                android:textSize="20sp" />
+                android:textColor="#E6ECE8"
+                android:textSize="24sp" />
 
             <Button
                 android:id="@+id/btnKey8"
                 android:layout_width="0dp"
-                android:layout_height="54dp"
-                android:layout_margin="3dp"
+                android:layout_height="62dp"
+                android:layout_margin="4dp"
                 android:layout_weight="1"
+                android:backgroundTint="#19211C"
                 android:text="8"
-                android:textSize="20sp" />
+                android:textColor="#E6ECE8"
+                android:textSize="24sp" />
 
             <Button
                 android:id="@+id/btnKey9"
                 android:layout_width="0dp"
-                android:layout_height="54dp"
-                android:layout_margin="3dp"
+                android:layout_height="62dp"
+                android:layout_margin="4dp"
                 android:layout_weight="1"
+                android:backgroundTint="#19211C"
                 android:text="9"
-                android:textSize="20sp" />
+                android:textColor="#E6ECE8"
+                android:textSize="24sp" />
         </LinearLayout>
 
+        <!-- صف 4 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -201,77 +332,259 @@
             <Button
                 android:id="@+id/btnKeyStar"
                 android:layout_width="0dp"
-                android:layout_height="54dp"
-                android:layout_margin="3dp"
+                android:layout_height="62dp"
+                android:layout_margin="4dp"
                 android:layout_weight="1"
+                android:backgroundTint="#19211C"
                 android:text="*"
-                android:textSize="20sp" />
+                android:textColor="#E6ECE8"
+                android:textSize="24sp" />
 
             <Button
                 android:id="@+id/btnKey0"
                 android:layout_width="0dp"
-                android:layout_height="54dp"
-                android:layout_margin="3dp"
+                android:layout_height="62dp"
+                android:layout_margin="4dp"
                 android:layout_weight="1"
+                android:backgroundTint="#19211C"
                 android:text="0"
-                android:textSize="20sp" />
+                android:textColor="#E6ECE8"
+                android:textSize="24sp" />
 
             <Button
                 android:id="@+id/btnKeyHash"
                 android:layout_width="0dp"
-                android:layout_height="54dp"
-                android:layout_margin="3dp"
+                android:layout_height="62dp"
+                android:layout_margin="4dp"
                 android:layout_weight="1"
+                android:backgroundTint="#19211C"
                 android:text="#"
-                android:textSize="20sp" />
+                android:textColor="#E6ECE8"
+                android:textSize="24sp" />
         </LinearLayout>
 
+        <!-- زر الاتصال الأخضر -->
         <Button
             android:id="@+id/btnMakeCall"
-            android:layout_width="match_parent"
+            android:layout_width="170dp"
             android:layout_height="56dp"
-            android:layout_marginTop="10dp"
-            android:backgroundTint="#2E7D32"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="#63BA73"
             android:text="اتصال"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
+            android:textColor="#0B140E"
+            android:textSize="17sp"
             android:textStyle="bold" />
+    </LinearLayout>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginVertical="14dp"
-            android:background="#333333" />
+    <!-- شاشة الإعدادات (بطاقة الاتصال، فيديو الخلفية، قراءة صوت المتصل) -->
+    <ScrollView
+        android:id="@+id/layoutSettingsScreen"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#0F1411"
+        android:padding="16dp"
+        android:paddingBottom="88dp"
+        android:visibility="gone">
 
-        <!-- جهات الاتصال -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnBackFromSettings"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:backgroundTint="#1B221E"
+                    android:text="← رجوع"
+                    android:textColor="#E6ECE8" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:text="الإعدادات"
+                    android:textColor="#FFFFFF"
+                    android:textSize="21sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
 
             <TextView
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="جهات الاتصال"
-                android:textColor="#FFFFFF"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:layout_marginBottom="6dp"
+                android:text="مساعد الاتصال"
+                android:textColor="#9FB0A6"
+                android:textSize="13sp" />
 
             <Button
-                android:id="@+id/btnLoadContacts"
-                android:layout_width="wrap_content"
+                android:id="@+id/btnSetDefaultDialer"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:backgroundTint="#18201B"
+                android:gravity="start|center_vertical"
+                android:text="تعيين كتطبيق اتصال افتراضي"
+                android:textColor="#E6ECE8" />
+
+            <TextView
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="تحديث / عرض" />
+                android:layout_marginTop="14dp"
+                android:layout_marginBottom="6dp"
+                android:text="بطاقة الاتصال وصوت المتصل"
+                android:textColor="#9FB0A6"
+                android:textSize="13sp" />
+
+            <Button
+                android:id="@+id/btnPickVideo"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:backgroundTint="#18201B"
+                android:gravity="start|center_vertical"
+                android:text="بطاقة الاتصال — اختيار فيديو خلفية المكالمات"
+                android:textColor="#E6ECE8" />
+
+            <TextView
+                android:id="@+id/tvSelectedVideo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="لم يتم اختيار فيديو بعد"
+                android:textColor="#8E9B93"
+                android:textSize="12sp" />
+
+            <Switch
+                android:id="@+id/switchAnnounceCaller"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="8dp"
+                android:background="#18201B"
+                android:paddingHorizontal="14dp"
+                android:text="قراءة صوت المتصل عند الرنين"
+                android:textColor="#E6ECE8" />
+
+            <Button
+                android:id="@+id/btnTestVoice"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="#18201B"
+                android:gravity="start|center_vertical"
+                android:text="تجربة قراءة صوت المتصل"
+                android:textColor="#A7C4B5" />
+
+            <Button
+                android:id="@+id/btnClearHistory"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="16dp"
+                android:backgroundTint="#18201B"
+                android:gravity="start|center_vertical"
+                android:text="محو سجل المكالمات"
+                android:textColor="#E58980" />
         </LinearLayout>
+    </ScrollView>
 
-        <ListView
-            android:id="@+id/lvContacts"
+    <!-- القائمة الجانبية (جهات الاتصال، الإعدادات، محو السجل) -->
+    <LinearLayout
+        android:id="@+id/layoutDrawerMenu"
+        android:layout_width="270dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:background="#161E19"
+        android:elevation="12dp"
+        android:orientation="vertical"
+        android:padding="18dp"
+        android:visibility="gone">
+
+        <TextView
             android:layout_width="match_parent"
-            android:layout_height="260dp"
-            android:layout_marginTop="8dp"
-            android:background="#1E1E1E" />
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="18dp"
+            android:text="رقم الهاتف"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp"
+            android:textStyle="bold" />
 
+        <Button
+            android:id="@+id/btnDrawerContacts"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:backgroundTint="#202B24"
+            android:gravity="start|center_vertical"
+            android:text="جهات الاتصال"
+            android:textColor="#E6ECE8" />
+
+        <Button
+            android:id="@+id/btnDrawerSettings"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="#202B24"
+            android:gravity="start|center_vertical"
+            android:text="الإعدادات"
+            android:textColor="#E6ECE8" />
+
+        <Button
+            android:id="@+id/btnDrawerClearHistory"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="#202B24"
+            android:gravity="start|center_vertical"
+            android:text="محو سجل المكالمات"
+            android:textColor="#E6ECE8" />
+
+        <Button
+            android:id="@+id/btnCloseDrawer"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="20dp"
+            android:backgroundTint="#121814"
+            android:text="إغلاق القائمة"
+            android:textColor="#9FB0A6" />
     </LinearLayout>
-</ScrollView>
+
+    <!-- شريط التنقل السفلي: لوحة المفاتيح | الصفحة الرئيسية -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="68dp"
+        android:layout_gravity="bottom"
+        android:background="#141B17"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingHorizontal="12dp">
+
+        <Button
+            android:id="@+id/btnNavKeypad"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:backgroundTint="#1D2621"
+            android:text="⋮ لوحة المفاتيح"
+            android:textColor="#E6ECE8"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/btnNavHome"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:backgroundTint="#32473B"
+            android:text="⌂ الصفحة الرئيسية"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+</FrameLayout>

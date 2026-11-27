@@ -14,6 +14,9 @@ import android.os.Bundle;
 import android.provider.ContactsContract;
 import android.speech.tts.TextToSpeech;
 import android.telecom.TelecomManager;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -36,13 +39,25 @@ public class MainActivity extends Activity {
     private static final int REQ_DEFAULT_DIALER = 202;
     private static final int REQ_PERMISSIONS = 101;
 
+    private View layoutHomeScreen;
+    private View layoutKeypadPanel;
+    private View layoutSettingsScreen;
+    private View layoutDrawerMenu;
+
+    private Button btnNavKeypad;
+    private Button btnNavHome;
+
+    private TextView tvDialedDisplay;
     private TextView tvSelectedVideo;
+    private TextView tvSectionTitle;
     private Switch switchAnnounceCaller;
-    private EditText etPhoneNumber;
+    private EditText etSearch;
     private ListView lvContacts;
 
-    private final List<String> contactDisplayList = new ArrayList<>();
-    private final List<String> contactNumbersList = new ArrayList<>();
+    private final List<String> allContactsDisplay = new ArrayList<>();
+    private final List<String> allContactsNumbers = new ArrayList<>();
+    private final List<String> filteredDisplay = new ArrayList<>();
+    private final List<String> filteredNumbers = new ArrayList<>();
     private ArrayAdapter<String> contactsAdapter;
 
     private TextToSpeech tts;
@@ -53,20 +68,39 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        layoutHomeScreen = findViewById(R.id.layoutHomeScreen);
+        layoutKeypadPanel = findViewById(R.id.layoutKeypadPanel);
+        layoutSettingsScreen = findViewById(R.id.layoutSettingsScreen);
+        layoutDrawerMenu = findViewById(R.id.layoutDrawerMenu);
+
+        btnNavKeypad = findViewById(R.id.btnNavKeypad);
+        btnNavHome = findViewById(R.id.btnNavHome);
+
+        tvDialedDisplay = findViewById(R.id.tvDialedDisplay);
         tvSelectedVideo = findViewById(R.id.tvSelectedVideo);
+        tvSectionTitle = findViewById(R.id.tvSectionTitle);
         switchAnnounceCaller = findViewById(R.id.switchAnnounceCaller);
+        etSearch = findViewById(R.id.etSearch);
+        lvContacts = findViewById(R.id.lvContacts);
+
+        Button btnOpenDrawer = findViewById(R.id.btnOpenDrawer);
+        Button btnCloseDrawer = findViewById(R.id.btnCloseDrawer);
+        Button btnDrawerContacts = findViewById(R.id.btnDrawerContacts);
+        Button btnDrawerSettings = findViewById(R.id.btnDrawerSettings);
+        Button btnDrawerClearHistory = findViewById(R.id.btnDrawerClearHistory);
+        Button btnBackFromSettings = findViewById(R.id.btnBackFromSettings);
+        Button btnShowContacts = findViewById(R.id.btnShowContacts);
+
         Button btnSetDefaultDialer = findViewById(R.id.btnSetDefaultDialer);
         Button btnPickVideo = findViewById(R.id.btnPickVideo);
         Button btnTestVoice = findViewById(R.id.btnTestVoice);
+        Button btnClearHistory = findViewById(R.id.btnClearHistory);
 
-        etPhoneNumber = findViewById(R.id.etPhoneNumber);
-        lvContacts = findViewById(R.id.lvContacts);
-        Button btnLoadContacts = findViewById(R.id.btnLoadContacts);
         Button btnBackspace = findViewById(R.id.btnBackspace);
         Button btnMakeCall = findViewById(R.id.btnMakeCall);
 
         contactsAdapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_list_item_1, contactDisplayList);
+                this, android.R.layout.simple_list_item_1, filteredDisplay);
         lvContacts.setAdapter(contactsAdapter);
 
         requestNeededPermissions();
@@ -83,6 +117,32 @@ public class MainActivity extends Activity {
         switchAnnounceCaller.setOnCheckedChangeListener((buttonView, isChecked) ->
                 prefs.edit().putBoolean(KEY_ANNOUNCE_CALLER, isChecked).apply());
 
+        btnNavHome.setOnClickListener(v -> showHomeView());
+        btnNavKeypad.setOnClickListener(v -> toggleKeypadView());
+
+        btnOpenDrawer.setOnClickListener(v ->
+                layoutDrawerMenu.setVisibility(
+                        layoutDrawerMenu.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
+        btnCloseDrawer.setOnClickListener(v -> layoutDrawerMenu.setVisibility(View.GONE));
+
+        btnDrawerContacts.setOnClickListener(v -> {
+            layoutDrawerMenu.setVisibility(View.GONE);
+            showHomeView();
+            loadContacts();
+        });
+
+        btnDrawerSettings.setOnClickListener(v -> {
+            layoutDrawerMenu.setVisibility(View.GONE);
+            showSettingsView();
+        });
+
+        btnDrawerClearHistory.setOnClickListener(v -> {
+            layoutDrawerMenu.setVisibility(View.GONE);
+            Toast.makeText(this, "تم تحديث السجل", Toast.LENGTH_SHORT).show();
+        });
+
+        btnBackFromSettings.setOnClickListener(v -> showHomeView());
+
         btnSetDefaultDialer.setOnClickListener(v -> requestDefaultDialer());
 
         btnPickVideo.setOnClickListener(v -> {
@@ -94,19 +154,23 @@ public class MainActivity extends Activity {
         });
 
         btnTestVoice.setOnClickListener(v -> speakCallerName("متصل تجريبي"));
+        btnClearHistory.setOnClickListener(v ->
+                Toast.makeText(this, "تم مسح السجل المعروض", Toast.LENGTH_SHORT).show());
 
+        btnShowContacts.setOnClickListener(v -> loadContacts());
+
+        setupFilters();
         setupKeypad();
 
         btnBackspace.setOnClickListener(v -> {
-            String current = etPhoneNumber.getText().toString();
+            String current = tvDialedDisplay.getText().toString();
             if (!current.isEmpty()) {
-                etPhoneNumber.setText(current.substring(0, current.length() - 1));
-                etPhoneNumber.setSelection(etPhoneNumber.getText().length());
+                tvDialedDisplay.setText(current.substring(0, current.length() - 1));
             }
         });
 
         btnMakeCall.setOnClickListener(v -> {
-            String number = etPhoneNumber.getText().toString().trim();
+            String number = tvDialedDisplay.getText().toString().trim();
             if (number.isEmpty()) {
                 Toast.makeText(this, "أدخل رقماً أولاً", Toast.LENGTH_SHORT).show();
                 return;
@@ -114,18 +178,89 @@ public class MainActivity extends Activity {
             placePhoneCall(number);
         });
 
-        btnLoadContacts.setOnClickListener(v -> loadContacts());
-
         lvContacts.setOnItemClickListener((parent, view, position, id) -> {
-            if (position >= 0 && position < contactNumbersList.size()) {
-                String number = contactNumbersList.get(position);
-                etPhoneNumber.setText(number);
-                etPhoneNumber.setSelection(number.length());
+            if (position >= 0 && position < filteredNumbers.size()) {
+                String number = filteredNumbers.get(position);
+                tvDialedDisplay.setText(number);
                 placePhoneCall(number);
             }
         });
 
+        etSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                filterContacts(s.toString());
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+
+        showHomeView();
         loadContacts();
+    }
+
+    private void showHomeView() {
+        layoutHomeScreen.setVisibility(View.VISIBLE);
+        layoutKeypadPanel.setVisibility(View.GONE);
+        layoutSettingsScreen.setVisibility(View.GONE);
+        layoutDrawerMenu.setVisibility(View.GONE);
+        btnNavHome.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF32473B));
+        btnNavKeypad.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF1D2621));
+    }
+
+    private void toggleKeypadView() {
+        layoutDrawerMenu.setVisibility(View.GONE);
+        layoutSettingsScreen.setVisibility(View.GONE);
+        if (layoutKeypadPanel.getVisibility() == View.VISIBLE) {
+            showHomeView();
+        } else {
+            layoutHomeScreen.setVisibility(View.VISIBLE);
+            layoutKeypadPanel.setVisibility(View.VISIBLE);
+            btnNavKeypad.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF32473B));
+            btnNavHome.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFF1D2621));
+        }
+    }
+
+    private void showSettingsView() {
+        layoutHomeScreen.setVisibility(View.GONE);
+        layoutKeypadPanel.setVisibility(View.GONE);
+        layoutDrawerMenu.setVisibility(View.GONE);
+        layoutSettingsScreen.setVisibility(View.VISIBLE);
+    }
+
+    private void setupFilters() {
+        Button btnAll = findViewById(R.id.btnFilterAll);
+        Button btnMissed = findViewById(R.id.btnFilterMissed);
+        Button btnContacts = findViewById(R.id.btnFilterContacts);
+        Button btnAllowed = findViewById(R.id.btnFilterAllowed);
+        Button btnBlocked = findViewById(R.id.btnFilterBlocked);
+
+        btnAll.setOnClickListener(v -> {
+            tvSectionTitle.setText("جهات الاتصال والسجل");
+            filterContacts(etSearch.getText().toString());
+        });
+        btnMissed.setOnClickListener(v -> {
+            tvSectionTitle.setText("مكالمات فائتة");
+            filterContacts(etSearch.getText().toString());
+        });
+        btnContacts.setOnClickListener(v -> {
+            tvSectionTitle.setText("جهات الاتصال");
+            loadContacts();
+        });
+        btnAllowed.setOnClickListener(v -> {
+            tvSectionTitle.setText("مكالمات مرغوب فيها");
+            filterContacts(etSearch.getText().toString());
+        });
+        btnBlocked.setOnClickListener(v -> {
+            tvSectionTitle.setText("مكالمات غير مرغوب فيها");
+            filterContacts(etSearch.getText().toString());
+        });
     }
 
     private void setupKeypad() {
@@ -139,11 +274,27 @@ public class MainActivity extends Activity {
             if (keyBtn != null) {
                 String digit = keyBtn.getText().toString();
                 keyBtn.setOnClickListener(v -> {
-                    etPhoneNumber.append(digit);
-                    etPhoneNumber.setSelection(etPhoneNumber.getText().length());
+                    String updated = tvDialedDisplay.getText().toString() + digit;
+                    tvDialedDisplay.setText(updated);
+                    filterContacts(updated);
                 });
             }
         }
+    }
+
+    private void filterContacts(String query) {
+        filteredDisplay.clear();
+        filteredNumbers.clear();
+        String q = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        for (int i = 0; i < allContactsDisplay.size(); i++) {
+            String row = allContactsDisplay.get(i);
+            String num = allContactsNumbers.get(i);
+            if (q.isEmpty() || row.toLowerCase(Locale.ROOT).contains(q) || num.contains(q)) {
+                filteredDisplay.add(row);
+                filteredNumbers.add(num);
+            }
+        }
+        contactsAdapter.notifyDataSetChanged();
     }
 
     private void placePhoneCall(String number) {
@@ -169,8 +320,8 @@ public class MainActivity extends Activity {
             return;
         }
 
-        contactDisplayList.clear();
-        contactNumbersList.clear();
+        allContactsDisplay.clear();
+        allContactsNumbers.clear();
 
         Cursor cursor = null;
         try {
@@ -191,8 +342,8 @@ public class MainActivity extends Activity {
                     String name = nameIdx >= 0 ? cursor.getString(nameIdx) : "بدون اسم";
                     String num = numIdx >= 0 ? cursor.getString(numIdx) : "";
                     if (num != null && !num.trim().isEmpty()) {
-                        contactDisplayList.add((name != null ? name : "بدون اسم") + "  •  " + num);
-                        contactNumbersList.add(num.trim());
+                        allContactsDisplay.add((name != null ? name : "بدون اسم") + "  •  " + num);
+                        allContactsNumbers.add(num.trim());
                     }
                 }
             }
@@ -204,7 +355,7 @@ public class MainActivity extends Activity {
             }
         }
 
-        contactsAdapter.notifyDataSetChanged();
+        filterContacts(etSearch.getText().toString());
     }
 
     @Override
@@ -281,29 +432,6 @@ public class MainActivity extends Activity {
         Intent intent = new Intent(TelecomManager.ACTION_CHANGE_DEFAULT_DIALER);
         intent.putExtra(TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME, getPackageName());
         startActivityForResult(intent, REQ_DEFAULT_DIALER);
-    }
-
-    private void requestNeededPermissions() {
-        List<String> permissions = new ArrayList<>();
-        permissions.add(Manifest.permission.READ_PHONE_STATE);
-        permissions.add(Manifest.permission.CALL_PHONE);
-        permissions.add(Manifest.permission.READ_CONTACTS);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            permissions.add(Manifest.permission.READ_MEDIA_VIDEO);
-        } else {
-            permissions.add(Manifest.permission.READ_EXTERNAL_STORAGE);
-        }
-
-        List<String> missing = new ArrayList<>();
-        for (String perm : permissions) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
-                    checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) {
-                missing.add(perm);
-            }
-        }
-        if (!missing.isEmpty() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            requestPermissions(missing.toArray(new String[0]), REQ_PERMISSIONS);
-        }
     }
 
     @Override
